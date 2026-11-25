@@ -1,0 +1,7 @@
+@model Book
+@{ ViewData["Title"] = "Детайли"; }
+<h2>@Model.Title</h2>
+<p>Номер: @Model.Id</p>
+<p>Автор: @Model.Author</p>
+<p>Статус: @(Model.IsBorrowed ? "Заета" : "Налична")</p>
+<a asp-action="Index">Обратно към каталога</a>

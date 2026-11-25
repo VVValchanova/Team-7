@@ -1,0 +1,37 @@
+@model IReadOnlyList<Book>
+@{ ViewData["Title"] = "Книги"; }
+<h2>Каталог на книгите</h2>
+@if (TempData["Message"] is string message)
+{
+    <p class="msg">@message</p>
+}
+<form class="search" asp-action="Index" method="get">
+    <input name="search" value="@(ViewData["Search"])" placeholder="Заглавие или автор" aria-label="Търсене" />
+    <button type="submit">Търси</button>
+</form>
+<table>
+<thead><tr><th>№</th><th>Заглавие</th><th>Автор</th><th>Статус</th><th>Действие</th></tr></thead>
+<tbody>
+@foreach (var book in Model)
+{
+    <tr>
+        <td>@book.Id</td>
+        <td><a asp-action="Details" asp-route-id="@book.Id">@book.Title</a></td>
+        <td>@book.Author</td>
+        <td><span class="@(book.IsBorrowed ? "taken" : "free")">@(book.IsBorrowed ? "Заета" : "Налична")</span></td>
+        <td>
+        @if (book.IsBorrowed)
+        {
+            <form asp-action="Return" asp-route-id="@book.Id" method="post"><button type="submit">Върни</button></form>
+        }
+        else
+        {
+            <form asp-action="Borrow" asp-route-id="@book.Id" method="post"><button type="submit">Заеми</button></form>
+        }
+        </td>
+    </tr>
+}
+</tbody>
+</table>
+<p class="count">Налични: @Model.Count(b => !b.IsBorrowed) от @Model.Count</p>
+<a class="button" asp-action="Create">Добави книга</a>
