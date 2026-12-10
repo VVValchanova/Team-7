@@ -1,0 +1,8 @@
+@model Book
+@{ ViewData["Title"] = "Изтрий книга"; }
+<h2>Изтрий книга</h2>
+<p>Сигурни ли сте, че искате да изтриете „@Model.Title“ от @Model.Author?</p>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit">Изтрий</button>
+    <a asp-action="Details" asp-route-id="@Model.Id">Отказ</a>
+</form>
