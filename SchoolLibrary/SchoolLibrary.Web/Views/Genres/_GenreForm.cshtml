@@ -1,0 +1,7 @@
+@model GenreFormModel
+<div asp-validation-summary="ModelOnly" role="alert"></div>
+<div class="field">
+    <label asp-for="Name"></label>
+    <input asp-for="Name" maxlength="50" aria-describedby="name-error" />
+    <span asp-validation-for="Name" id="name-error"></span>
+</div>
