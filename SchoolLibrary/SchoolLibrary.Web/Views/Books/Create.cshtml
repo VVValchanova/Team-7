@@ -1,8 +1,8 @@
+@model BookFormModel
 @{ ViewData["Title"] = "Добави книга"; }
-<h2>Добави книга</h2>
+<h2>@ViewData["Title"]</h2>
 <form class="library-form" asp-action="Create" method="post">
-    <div class="field"><label for="title">Заглавие</label><input id="title" name="title" required /></div>
-    <div class="field"><label for="author">Автор</label><input id="author" name="author" required /></div>
+    <partial name="_BookForm" model="Model" />
     <button type="submit">Добави</button>
     <a asp-action="Index">Отказ</a>
 </form>

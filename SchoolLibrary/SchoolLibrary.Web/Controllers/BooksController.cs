@@ -42,7 +42,7 @@ public class BooksController : Controller
 
     public IActionResult Create()
     {
-        return View();
+        return View("QuickCreate");
     }
 
     [HttpPost]

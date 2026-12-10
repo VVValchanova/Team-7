@@ -1,0 +1,29 @@
+@model BookFormModel
+<div asp-validation-summary="ModelOnly" role="alert"></div>
+<div class="field">
+    <label asp-for="Title"></label>
+    <input asp-for="Title" maxlength="200" aria-describedby="Title-error" />
+    <span asp-validation-for="Title" id="Title-error"></span>
+</div>
+<div class="field">
+    <label asp-for="Author"></label>
+    <input asp-for="Author" maxlength="100" aria-describedby="Author-error" />
+    <span asp-validation-for="Author" id="Author-error"></span>
+</div>
+<div class="field">
+    <label asp-for="Year"></label>
+    <input asp-for="Year" min="1450" max="@DateTime.Today.Year" aria-describedby="Year-error" />
+    <span asp-validation-for="Year" id="Year-error"></span>
+</div>
+<div class="field">
+    <label asp-for="TotalCopies"></label>
+    <input asp-for="TotalCopies" min="1" aria-describedby="TotalCopies-error" />
+    <span asp-validation-for="TotalCopies" id="TotalCopies-error"></span>
+</div>
+<div class="field">
+    <label asp-for="GenreId"></label>
+    <select asp-for="GenreId" asp-items="Model.Genres" aria-describedby="GenreId-error">
+        <option value="">– изберете жанр –</option>
+    </select>
+    <span asp-validation-for="GenreId" id="GenreId-error"></span>
+</div>
