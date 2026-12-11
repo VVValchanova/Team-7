@@ -4,7 +4,7 @@ namespace SchoolLibrary.Data.Repositories;
 
 public interface IBookRepository
 {
-    List<BookListItem> GetList(string? search);
+    List<BookListItem> GetList(BookFilter filter);
     Book? GetById(int id);
     int CountActiveLoans(int bookId);
     void Add(Book book);

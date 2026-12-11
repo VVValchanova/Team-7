@@ -5,17 +5,34 @@ namespace SchoolLibrary.Data.Repositories;
 
 public class EfBookRepository(LibraryDbContext db) : IBookRepository
 {
-    public List<BookListItem> GetList(string? search)
+    public List<BookListItem> GetList(BookFilter filter)
     {
         var books = db.Books.AsNoTracking();
 
-        if (!string.IsNullOrWhiteSpace(search))
+        if (!string.IsNullOrWhiteSpace(filter.Search))
         {
-            var term = search.Trim();
+            var term = filter.Search.Trim();
             books = books.Where(book => book.Title.Contains(term) || book.Author.Contains(term));
         }
 
-        return books.OrderBy(book => book.Title)
+        if (filter.GenreId is int genreId)
+        {
+            books = books.Where(book => book.GenreId == genreId);
+        }
+
+        if (filter.OnlyAvailable)
+        {
+            books = books.Where(book => book.Loans.Count(loan => loan.ReturnDate == null) < book.TotalCopies);
+        }
+
+        var sortedBooks = filter.Sort?.Trim().ToLowerInvariant() switch
+        {
+            "author" => books.OrderBy(book => book.Author).ThenBy(book => book.Title),
+            "year" => books.OrderByDescending(book => book.Year).ThenBy(book => book.Title),
+            _ => books.OrderBy(book => book.Title)
+        };
+
+        return sortedBooks
             .ThenBy(book => book.Id)
             .Select(book => new BookListItem(
                 book.Id,

@@ -10,7 +10,7 @@ internal sealed class FakeBookRepository(FakeDatabase db) : IBookRepository
     public int CountActiveLoans(int bookId) =>
         db.Loans.Count(loan => loan.BookId == bookId && loan.ReturnDate is null);
 
-    public List<BookListItem> GetList(string? search) => throw new NotImplementedException();
+    public List<BookListItem> GetList(BookFilter filter) => throw new NotImplementedException();
 
     public void Add(Book book) => throw new NotImplementedException();
 

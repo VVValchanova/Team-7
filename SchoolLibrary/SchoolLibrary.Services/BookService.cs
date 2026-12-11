@@ -7,7 +7,7 @@ namespace SchoolLibrary.Services;
 
 public class BookService(IBookRepository repository, IGenreRepository genres)
 {
-    public List<BookListItem> SearchBooks(string? search) => repository.GetList(search);
+    public List<BookListItem> SearchBooks(BookFilter filter) => repository.GetList(filter);
 
     public Book? GetBook(int id) => repository.GetById(id);
 

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using SchoolLibrary.Data.Models;
 using SchoolLibrary.Services;
 using SchoolLibrary.Web.Models;
 
@@ -8,10 +9,10 @@ namespace SchoolLibrary.Web.Controllers;
 public class BooksController(BookService service, GenreService genres) : AppController
 {
     [HttpGet]
-    public IActionResult Index(string? search)
+    public IActionResult Index([FromQuery] BookFilter filter)
     {
-        ViewData["Search"] = search;
-        return View(service.SearchBooks(search));
+        ViewData["Search"] = filter.Search;
+        return View(service.SearchBooks(filter));
     }
 
     [HttpGet]
