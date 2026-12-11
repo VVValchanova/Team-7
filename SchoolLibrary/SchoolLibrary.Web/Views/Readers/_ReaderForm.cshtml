@@ -1,0 +1,24 @@
+@model ReaderFormModel
+<div asp-validation-summary="ModelOnly" role="alert"></div>
+<div class="field">
+    <label asp-for="FirstName"></label>
+    <input asp-for="FirstName" maxlength="50" aria-describedby="FirstName-error" />
+    <span asp-validation-for="FirstName" id="FirstName-error"></span>
+</div>
+<div class="field">
+    <label asp-for="LastName"></label>
+    <input asp-for="LastName" maxlength="50" aria-describedby="LastName-error" />
+    <span asp-validation-for="LastName" id="LastName-error"></span>
+</div>
+<div class="reader-form-row">
+    <div class="field">
+        <label asp-for="Grade"></label>
+        <input asp-for="Grade" maxlength="5" aria-describedby="Grade-error" />
+        <span asp-validation-for="Grade" id="Grade-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" maxlength="256" aria-describedby="Email-error" />
+        <span asp-validation-for="Email" id="Email-error"></span>
+    </div>
+</div>

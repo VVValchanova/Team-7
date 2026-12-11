@@ -18,6 +18,7 @@ nav { display: flex; gap: 16px; }
 .msg-error, .validation-summary-errors { background: #fde7eb; color: #8b243c; }
 .library-form .field { display: grid; gap: 4px; margin-bottom: 12px; max-width: 24rem; }
 .library-form select { padding: 6px; border: 1px solid #d7b8e8; }
+.reader-form-row { display: flex; flex-wrap: wrap; column-gap: 12px; }
 .library-form .input-validation-error { border-color: #8b243c; }
 .field-validation-error { color: #8b243c; }
 .validation-summary-valid { display: none; }
@@ -28,6 +29,7 @@ nav { display: flex; gap: 16px; }
 <nav aria-label="Основно меню">
     <a asp-controller="Books" asp-action="Index">Книги</a>
     <a asp-controller="Genres" asp-action="Index">Жанрове</a>
+    <a asp-controller="Readers" asp-action="Index">Читатели</a>
 </nav>
 @if (TempData["Message"] is string message)
 {

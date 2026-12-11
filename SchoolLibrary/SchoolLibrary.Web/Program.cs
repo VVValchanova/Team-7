@@ -13,6 +13,8 @@ builder.Services.AddScoped<IBookRepository, EfBookRepository>();
 builder.Services.AddScoped<BookService>();
 builder.Services.AddScoped<IGenreRepository, EfGenreRepository>();
 builder.Services.AddScoped<GenreService>();
+builder.Services.AddScoped<IReaderRepository, EfReaderRepository>();
+builder.Services.AddScoped<ReaderService>();
 
 var app = builder.Build();
 app.MapControllerRoute(name: "default", pattern: "{controller=Books}/{action=Index}/{id?}");
