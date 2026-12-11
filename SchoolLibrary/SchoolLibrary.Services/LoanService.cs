@@ -1,6 +1,4 @@
 using System.Globalization;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 using SchoolLibrary.Data.Models;
 using SchoolLibrary.Data.Repositories;
 
@@ -15,12 +13,12 @@ public class LoanService(ILoanRepository loans, IBookRepository books, IReaderRe
 
     public OperationResult Borrow(int bookId, int readerId, DateTime today)
     {
-        return RunInTransaction(() => BorrowCore(bookId, readerId, today.Date));
+        return TransactionalWrite.Execute(loans, () => BorrowCore(bookId, readerId, today.Date));
     }
 
     public OperationResult Return(int loanId, DateTime today)
     {
-        return RunInTransaction(() =>
+        return TransactionalWrite.Execute(loans, () =>
         {
             var loan = loans.GetById(loanId);
             if (loan is null)
@@ -85,25 +83,5 @@ public class LoanService(ILoanRepository loans, IBookRepository books, IReaderRe
 
         var dateText = dueDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
         return OperationResult.Ok($"„{book.Title}“ е заета от {reader.FullName} до {dateText}.");
-    }
-
-    private OperationResult RunInTransaction(Func<OperationResult> operation)
-    {
-        try
-        {
-            return loans.InTransaction(operation);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return OperationResult.Fail("Заемането е променено. Опитайте отново.");
-        }
-        catch (SqlException ex) when (ex.Number == 1205)
-        {
-            return OperationResult.Fail("Има едновременна промяна на заеманията. Опитайте отново.");
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 1205 })
-        {
-            return OperationResult.Fail("Има едновременна промяна на заеманията. Опитайте отново.");
-        }
     }
 }

@@ -31,8 +31,12 @@ public class EfLoanRepository(LibraryDbContext db) : ILoanRepository
 
     public void Update(Loan loan)
     {
-        db.Entry(loan).Property(item => item.ReturnDate).IsModified = true;
-        db.SaveChanges();
+        int updated = db.Loans.Where(item => item.Id == loan.Id && item.ReturnDate == null)
+            .ExecuteUpdate(setters => setters.SetProperty(item => item.ReturnDate, loan.ReturnDate));
+        if (updated != 1)
+        {
+            throw new DbUpdateConcurrencyException("The active loan changed before it could be returned.");
+        }
     }
 
     public TResult InTransaction<TResult>(Func<TResult> operation)

@@ -5,7 +5,7 @@ using SchoolLibrary.Data.Repositories;
 
 namespace SchoolLibrary.Services;
 
-public class BookService(IBookRepository repository, IGenreRepository genres)
+public class BookService(IBookRepository repository, IGenreRepository genres, ILoanRepository loans)
 {
     public List<BookListItem> SearchBooks(BookFilter filter) => repository.GetList(filter);
 
@@ -19,13 +19,21 @@ public class BookService(IBookRepository repository, IGenreRepository genres)
 
     public OperationResult Update(int id, string title, string author, int year, int totalCopies, int genreId)
     {
-        var book = repository.GetById(id);
-        return book is null
-            ? BookNotFound()
-            : SaveBook(book, title, author, year, totalCopies, genreId);
+        return TransactionalWrite.Execute(loans, () =>
+        {
+            var book = repository.GetById(id);
+            return book is null
+                ? BookNotFound()
+                : SaveBook(book, title, author, year, totalCopies, genreId);
+        });
     }
 
     public OperationResult Delete(int id)
+    {
+        return TransactionalWrite.Execute(loans, () => DeleteBook(id));
+    }
+
+    private OperationResult DeleteBook(int id)
     {
         var book = repository.GetById(id);
         if (book is null)
@@ -38,15 +46,8 @@ public class BookService(IBookRepository repository, IGenreRepository genres)
             return OperationResult.Fail("Книгата има невърнати копия и не може да бъде изтрита.");
         }
 
-        try
-        {
-            repository.Delete(book);
-            return OperationResult.Ok("Книгата е изтрита успешно.");
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return BookNotFound();
-        }
+        repository.Delete(book);
+        return OperationResult.Ok("Книгата е изтрита успешно.");
     }
 
     private OperationResult SaveBook(Book book, string title, string author, int year, int totalCopies, int genreId)

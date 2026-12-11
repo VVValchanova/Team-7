@@ -5,7 +5,7 @@ using SchoolLibrary.Data.Repositories;
 
 namespace SchoolLibrary.Services;
 
-public class ReaderService(IReaderRepository repository)
+public class ReaderService(IReaderRepository repository, ILoanRepository loans)
 {
     public IReadOnlyList<Reader> GetAll() => repository.GetAll();
 
@@ -24,6 +24,11 @@ public class ReaderService(IReaderRepository repository)
 
     public OperationResult Delete(int id)
     {
+        return TransactionalWrite.Execute(loans, () => DeleteReader(id));
+    }
+
+    private OperationResult DeleteReader(int id)
+    {
         var reader = repository.GetById(id);
         if (reader is null)
         {
@@ -36,15 +41,8 @@ public class ReaderService(IReaderRepository repository)
             return OperationResult.Fail($"Читателят не може да бъде изтрит. Брой невърнати книги: {activeLoans}.");
         }
 
-        try
-        {
-            repository.Delete(reader);
-            return OperationResult.Ok("Читателят е изтрит успешно.");
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return ReaderNotFound();
-        }
+        repository.Delete(reader);
+        return OperationResult.Ok("Читателят е изтрит успешно.");
     }
 
     private OperationResult Save(Reader reader, string? firstName, string? lastName, string? grade, string? email)
