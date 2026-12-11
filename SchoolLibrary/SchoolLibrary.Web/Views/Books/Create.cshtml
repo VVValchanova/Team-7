@@ -1,8 +1,0 @@
-@{ ViewData["Title"] = "Добави книга"; }
-<h2>Добави книга</h2>
-<form asp-action="Create" method="post">
-    <div class="field"><label for="title">Заглавие</label><input id="title" name="title" required /></div>
-    <div class="field"><label for="author">Автор</label><input id="author" name="author" required /></div>
-    <button type="submit">Добави</button>
-    <a asp-action="Index">Отказ</a>
-</form>

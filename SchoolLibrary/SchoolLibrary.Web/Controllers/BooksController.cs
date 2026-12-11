@@ -3,14 +3,8 @@ using SchoolLibrary.Services;
 
 namespace SchoolLibrary.Web.Controllers;
 
-public class BooksController : Controller
+public class BooksController(BookService service) : Controller
 {
-    private readonly BookService service;
-    public BooksController(BookService service)
-    {
-        this.service = service;
-    }
-
     public IActionResult Index(string? search)
     {
         ViewData["Search"] = search;
@@ -20,36 +14,6 @@ public class BooksController : Controller
     public IActionResult Details(int id)
     {
         var book = service.GetBook(id);
-        if (book == null) return NotFound();
-        return View(book);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Borrow(int id)
-    {
-        TempData["Message"] = service.BorrowBook(id);
-        return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Return(int id)
-    {
-        TempData["Message"] = service.ReturnBook(id);
-        return RedirectToAction(nameof(Index));
-    }
-
-    public IActionResult Create()
-    {
-        return View();
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Create(string? title, string? author)
-    {
-        TempData["Message"] = service.AddBook(title, author);
-        return RedirectToAction(nameof(Index));
+        return book is null ? NotFound() : View(book);
     }
 }

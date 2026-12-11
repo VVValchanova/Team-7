@@ -1,10 +1,17 @@
+using Microsoft.EntityFrameworkCore;
+using SchoolLibrary.Data;
 using SchoolLibrary.Data.Repositories;
 using SchoolLibrary.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("Library")
+    ?? throw new InvalidOperationException("Connection string 'Library' is missing.");
+
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<IBookRepository, InMemoryBookRepository>();
-builder.Services.AddSingleton(sp => new BookService(sp.GetRequiredService<IBookRepository>()));
+builder.Services.AddDbContext<LibraryDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddScoped<IBookRepository, EfBookRepository>();
+builder.Services.AddScoped<BookService>();
+
 var app = builder.Build();
 app.MapControllerRoute(name: "default", pattern: "{controller=Books}/{action=Index}/{id?}");
 app.Run();
