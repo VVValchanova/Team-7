@@ -13,10 +13,27 @@ th, td { padding: 10px; border-bottom: 1px solid #e9ddfa; text-align: left; }
 button { background: #f8cfe1; border: 1px solid #d7b8e8; padding: 6px 14px; cursor: pointer; }
 input { padding: 6px; border: 1px solid #d7b8e8; }
 a { color: #67458a; }
+nav { display: flex; gap: 16px; }
+.msg-success { background: #e5f4e9; color: #1d5e36; }
+.msg-error, .validation-summary-errors { background: #fde7eb; color: #8b243c; }
+.library-form .field { display: grid; gap: 4px; margin-bottom: 12px; max-width: 24rem; }
+.library-form select { padding: 6px; border: 1px solid #d7b8e8; }
+.library-form .input-validation-error { border-color: #8b243c; }
+.field-validation-error { color: #8b243c; }
+.validation-summary-valid { display: none; }
 </style>
 </head>
 <body>
 <h1>Училищна библиотека</h1>
+<nav aria-label="Основно меню">
+    <a asp-controller="Books" asp-action="Index">Книги</a>
+    <a asp-controller="Genres" asp-action="Index">Жанрове</a>
+</nav>
+@if (TempData["Message"] is string message)
+{
+    var status = TempData["MessageSuccess"] is true ? "msg-success" : "msg-error";
+    <p class="msg @status" role="status">@message</p>
+}
 @RenderBody()
 </body>
 </html>

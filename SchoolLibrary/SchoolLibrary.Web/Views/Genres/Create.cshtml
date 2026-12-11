@@ -1,0 +1,8 @@
+@model GenreFormModel
+@{ ViewData["Title"] = "Добави жанр"; }
+<h2>Добави жанр</h2>
+<form class="library-form" asp-action="Create" method="post">
+    <partial name="_GenreForm" model="Model" />
+    <button type="submit">Добави</button>
+    <a asp-action="Index">Отказ</a>
+</form>

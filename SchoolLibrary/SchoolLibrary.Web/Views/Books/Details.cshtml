@@ -6,4 +6,8 @@
 <p>Жанр: @Model.Genre.Name</p>
 <p>Година: @Model.Year</p>
 <p>Общ брой копия: @Model.TotalCopies</p>
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Редактирай</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id">Изтрий</a>
+</p>
 <a asp-action="Index">Обратно към каталога</a>

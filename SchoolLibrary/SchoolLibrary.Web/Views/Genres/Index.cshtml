@@ -1,0 +1,25 @@
+@model IReadOnlyList<GenreListItem>
+@{ ViewData["Title"] = "Жанрове"; }
+<h2>Жанрове</h2>
+<a asp-action="Create">+ Добави жанр</a>
+<table>
+    <thead>
+        <tr><th>Жанр</th><th>Книги</th><th>Действия</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var genre in Model)
+    {
+        <tr>
+            <td>@genre.Name</td>
+            <td>@genre.BookCount</td>
+            <td>
+                <form asp-action="Delete" asp-route-id="@genre.Id" method="post"
+                      onsubmit="return confirm('Сигурни ли сте, че искате да изтриете този жанр?')">
+                    <a asp-action="Edit" asp-route-id="@genre.Id">Преименувай</a>
+                    <button type="submit">Изтрий</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

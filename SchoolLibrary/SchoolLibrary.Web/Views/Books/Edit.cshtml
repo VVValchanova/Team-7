@@ -1,0 +1,8 @@
+@model BookFormModel
+@{ ViewData["Title"] = "Редактирай книга"; }
+<h2>@ViewData["Title"]</h2>
+<form class="library-form" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <partial name="_BookForm" model="Model" />
+    <button type="submit">Запази</button>
+    <a asp-action="Details" asp-route-id="@Model.Id">Отказ</a>
+</form>

@@ -11,6 +11,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<LibraryDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddScoped<IBookRepository, EfBookRepository>();
 builder.Services.AddScoped<BookService>();
+builder.Services.AddScoped<IGenreRepository, EfGenreRepository>();
+builder.Services.AddScoped<GenreService>();
 
 var app = builder.Build();
 app.MapControllerRoute(name: "default", pattern: "{controller=Books}/{action=Index}/{id?}");

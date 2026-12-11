@@ -1,6 +1,7 @@
 @model IReadOnlyList<BookListItem>
 @{ ViewData["Title"] = "Книги"; }
 <h2>Каталог на книгите</h2>
+<p><a asp-action="Create">+ Добави книга</a></p>
 <form class="search" asp-action="Index" method="get">
     <input name="search" value="@(ViewData["Search"])" placeholder="Заглавие или автор" aria-label="Търсене" />
     <button type="submit">Търси</button>
