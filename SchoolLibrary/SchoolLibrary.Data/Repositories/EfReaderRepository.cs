@@ -24,6 +24,13 @@ public class EfReaderRepository(LibraryDbContext db) : IReaderRepository
             .SingleOrDefault(reader => reader.Id == id);
     }
 
+    public Reader? GetByIdWithActiveLoans(int id)
+    {
+        return db.Readers.AsNoTracking()
+            .Include(reader => reader.Loans.Where(loan => loan.ReturnDate == null))
+            .SingleOrDefault(reader => reader.Id == id);
+    }
+
     public void Add(Reader reader)
     {
         db.Readers.Add(reader);

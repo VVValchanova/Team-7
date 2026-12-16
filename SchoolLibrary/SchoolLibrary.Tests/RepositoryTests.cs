@@ -100,8 +100,14 @@ public class RepositoryTests
 
         Assert.Equal(0, bookRepository.CountActiveLoans(10));
         Assert.Equal(today.AddDays(1), Assert.Single(readerRepository.GetById(4)!.Loans).ReturnDate);
+        Assert.Empty(readerRepository.GetByIdWithActiveLoans(4)!.Loans);
         Assert.DoesNotContain(service.GetLoans(LoanFilter.Active, today.AddDays(1)), item => item.Id == loan.Id);
         Assert.Contains(service.GetLoans(LoanFilter.All, today.AddDays(1)), item => item.Id == loan.Id);
+
+        var reborrowDate = today.AddDays(LoanService.LoanDays + 1);
+        Assert.True(service.Borrow(10, 4, reborrowDate).Success);
+        Assert.Equal(reborrowDate, Assert.Single(readerRepository.GetByIdWithActiveLoans(4)!.Loans).LoanDate);
+        Assert.Equal(2, readerRepository.GetById(4)!.Loans.Count);
     }
 
     [Fact]

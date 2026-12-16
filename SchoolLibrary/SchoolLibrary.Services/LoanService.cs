@@ -45,7 +45,7 @@ public class LoanService(ILoanRepository loans, IBookRepository books, IReaderRe
             return OperationResult.Fail("Книгата не е намерена.");
         }
 
-        var reader = readers.GetById(readerId);
+        var reader = readers.GetByIdWithActiveLoans(readerId);
         if (reader is null)
         {
             return OperationResult.Fail("Читателят не е намерен.");
@@ -56,7 +56,7 @@ public class LoanService(ILoanRepository loans, IBookRepository books, IReaderRe
             return OperationResult.Fail("Няма свободно копие от тази книга.");
         }
 
-        var activeLoans = reader.Loans.Where(loan => loan.ReturnDate is null).ToList();
+        var activeLoans = reader.Loans;
         if (activeLoans.Count >= MaxActiveLoans)
         {
             return OperationResult.Fail($"Читателят вече държи {MaxActiveLoans} книги.");
