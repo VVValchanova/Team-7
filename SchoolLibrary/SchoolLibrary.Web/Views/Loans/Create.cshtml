@@ -1,0 +1,32 @@
+@using SchoolLibrary.Services
+@model LoanFormModel
+@{ ViewData["Title"] = "Ново заемане"; }
+<h2>Ново заемане</h2>
+<p>Срокът за връщане е @LoanService.LoanDays дни. Всеки читател може да заеме до @LoanService.MaxActiveLoans книги едновременно.</p>
+<form class="library-form" asp-action="Create" method="post">
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+    <div class="field">
+        <label asp-for="BookId"></label>
+        <select asp-for="BookId" asp-items="Model.Books" aria-describedby="book-error">
+            <option value="">– изберете книга –</option>
+        </select>
+        <span asp-validation-for="BookId" id="book-error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="ReaderId"></label>
+        <select asp-for="ReaderId" asp-items="Model.Readers" aria-describedby="reader-error">
+            <option value="">– изберете читател –</option>
+        </select>
+        <span asp-validation-for="ReaderId" id="reader-error"></span>
+    </div>
+    @if (Model.Books.Count == 0)
+    {
+        <p>Няма свободни книги.</p>
+    }
+    @if (Model.Readers.Count == 0)
+    {
+        <p>Няма регистрирани читатели.</p>
+    }
+    <button type="submit" disabled="@(Model.Books.Count == 0 || Model.Readers.Count == 0)">Заеми</button>
+    <a asp-action="Index">Отказ</a>
+</form>
