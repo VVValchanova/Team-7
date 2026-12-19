@@ -1,0 +1,78 @@
+@model LoanListModel
+@{
+    ViewData["Title"] = "Заемания";
+    var tabs = new[]
+    {
+        (LoanFilter.Active, "Активни"),
+        (LoanFilter.Overdue, "Просрочени"),
+        (LoanFilter.All, "Всички")
+    };
+}
+<h2>Заемания</h2>
+<nav class="loan-tabs" aria-label="Филтър за заемания">
+    @foreach (var (filter, label) in tabs)
+    {
+        <a asp-action="Index" asp-route-filter="@filter"
+           aria-current="@(filter == Model.Filter ? "page" : null)">@label</a>
+    }
+</nav>
+
+@if (Model.Loans.Count == 0)
+{
+    <p>Няма заемания.</p>
+}
+else
+{
+    <div class="loan-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Книга</th>
+                    <th>Читател</th>
+                    <th>Клас</th>
+                    <th>Заета на</th>
+                    <th>Срок</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var loan in Model.Loans)
+            {
+                var daysLate = (Model.Today - loan.DueDate.Date).Days;
+                var overdue = loan.ReturnDate is null && daysLate > 0;
+                <tr class="@(overdue ? "overdue" : null)">
+                    <td><a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId">@loan.Book.Title</a></td>
+                    <td><a asp-controller="Readers" asp-action="Details" asp-route-id="@loan.ReaderId">@loan.Reader.FullName</a></td>
+                    <td>@loan.Reader.Grade</td>
+                    <td>@loan.LoanDate.ToString("dd.MM.yyyy")</td>
+                    <td>@loan.DueDate.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @if (loan.ReturnDate is DateTime returned)
+                        {
+                            <span class="returned">върната на @returned.ToString("dd.MM.yyyy")</span>
+                        }
+                        else if (overdue)
+                        {
+                            <span class="taken">просрочена с @daysLate @(daysLate == 1 ? "ден" : "дни")</span>
+                        }
+                        else
+                        {
+                            <span class="free">активна</span>
+                        }
+                    </td>
+                    <td>
+                        @if (loan.ReturnDate is null)
+                        {
+                            <form asp-action="Return" asp-route-id="@loan.Id" method="post">
+                                <input type="hidden" name="filter" value="@Model.Filter" />
+                                <button type="submit">Върни</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

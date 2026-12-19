@@ -16,3 +16,30 @@ nav { display: flex; gap: 16px; }
 .library-form .input-validation-error { border-color: #8b243c; }
 .field-validation-error { color: #8b243c; }
 .validation-summary-valid { display: none; }
+
+.loan-tabs {
+    gap: 4px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.loan-tabs a {
+    padding: 6px 12px;
+    border-radius: 4px;
+}
+
+.loan-tabs a[aria-current="page"] {
+    background: #67458a;
+    color: white;
+    text-decoration: none;
+}
+
+.loan-table { overflow-x: auto; }
+.loan-table .overdue { background: #ffeaeb; }
+.loan-table span { display: inline-block; }
+.returned {
+    background: #e8e7ed;
+    color: #464451;
+    border-radius: 4px;
+    padding: 3px 6px;
+}
