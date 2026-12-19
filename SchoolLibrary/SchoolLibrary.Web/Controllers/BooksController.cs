@@ -1,55 +1,110 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using SchoolLibrary.Services;
+using SchoolLibrary.Web.Models;
 
 namespace SchoolLibrary.Web.Controllers;
 
-public class BooksController : Controller
+public class BooksController(BookService service, GenreService genres) : AppController
 {
-    private readonly BookService service;
-    public BooksController(BookService service)
-    {
-        this.service = service;
-    }
-
+    [HttpGet]
     public IActionResult Index(string? search)
     {
         ViewData["Search"] = search;
         return View(service.SearchBooks(search));
     }
 
+    [HttpGet]
     public IActionResult Details(int id)
     {
         var book = service.GetBook(id);
-        if (book == null) return NotFound();
-        return View(book);
+        return book is null ? NotFound() : View(book);
     }
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Borrow(int id)
-    {
-        TempData["Message"] = service.BorrowBook(id);
-        return RedirectToAction(nameof(Index));
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Return(int id)
-    {
-        TempData["Message"] = service.ReturnBook(id);
-        return RedirectToAction(nameof(Index));
-    }
-
+    [HttpGet]
     public IActionResult Create()
     {
-        return View("QuickCreate");
+        return BookForm(new BookFormModel { Year = DateTime.Today.Year, TotalCopies = 1 });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(string? title, string? author)
+    public IActionResult Create(BookFormModel model)
     {
-        TempData["Message"] = service.AddBook(title, author);
+        if (!ModelState.IsValid)
+        {
+            return BookForm(model);
+        }
+
+        var result = service.Create(model.Title, model.Author, model.Year!.Value, model.TotalCopies!.Value, model.GenreId!.Value);
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.Message);
+            return BookForm(model);
+        }
+
+        Notify(result);
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public IActionResult Edit(int id)
+    {
+        var book = service.GetBook(id);
+        return book is null ? NotFound() : BookForm(new BookFormModel
+        {
+            Id = book.Id,
+            Title = book.Title,
+            Author = book.Author,
+            Year = book.Year,
+            TotalCopies = book.TotalCopies,
+            GenreId = book.GenreId
+        });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Edit([FromRoute] int id, BookFormModel model)
+    {
+        model.Id = id;
+        if (!ModelState.IsValid)
+        {
+            return BookForm(model);
+        }
+
+        var result = service.Update(id, model.Title, model.Author, model.Year!.Value, model.TotalCopies!.Value, model.GenreId!.Value);
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.Message);
+            return BookForm(model);
+        }
+
+        Notify(result);
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpGet]
+    public IActionResult Delete(int id)
+    {
+        var book = service.GetBook(id);
+        return book is null ? NotFound() : View(book);
+    }
+
+    [HttpPost]
+    [ActionName(nameof(Delete))]
+    [ValidateAntiForgeryToken]
+    public IActionResult ConfirmDelete([FromRoute] int id)
+    {
+        var result = service.Delete(id);
+        Notify(result);
+        return result.Success
+            ? RedirectToAction(nameof(Index))
+            : RedirectToAction(nameof(Details), new { id });
+    }
+
+    private ViewResult BookForm(BookFormModel model)
+    {
+        model.Genres = new SelectList(genres.GetAll(), "Id", "Name", model.GenreId);
+        return View(model);
     }
 }

@@ -1,0 +1,8 @@
+@model ReaderFormModel
+@{ ViewData["Title"] = "Добави читател"; }
+<h2>@ViewData["Title"]</h2>
+<form class="library-form" asp-action="Create" method="post">
+    <partial name="_ReaderForm" model="Model" />
+    <button type="submit">Добави</button>
+    <a asp-action="Index">Отказ</a>
+</form>

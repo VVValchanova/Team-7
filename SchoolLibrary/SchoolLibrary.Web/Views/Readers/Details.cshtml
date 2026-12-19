@@ -1,0 +1,66 @@
+@using System.Globalization
+@model Reader
+@{
+    ViewData["Title"] = Model.FullName;
+    var today = DateTime.Today;
+    var activeLoans = Model.Loans.Where(loan => loan.ReturnDate is null).OrderBy(loan => loan.DueDate).ToList();
+    var history = Model.Loans.Where(loan => loan.ReturnDate is not null).OrderByDescending(loan => loan.ReturnDate).ToList();
+}
+<h2>@Model.FullName</h2>
+<p>Клас: @Model.Grade</p>
+<p>Имейл: @(Model.Email ?? "—")</p>
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.Id">Редактирай</a>
+    <a asp-action="Delete" asp-route-id="@Model.Id">Изтрий</a>
+</p>
+
+<h3>Книги в момента</h3>
+@if (activeLoans.Count == 0)
+{
+    <p>Няма заети книги.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Книга</th><th>Заета на</th><th>Срок</th></tr></thead>
+        <tbody>
+            @foreach (var loan in activeLoans)
+            {
+                <tr>
+                    <td><a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId">@loan.Book.Title</a></td>
+                    <td>@loan.LoanDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)</td>
+                    <td>
+                        @loan.DueDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
+                        @if (loan.DueDate.Date < today)
+                        {
+                            <span class="taken">просрочена</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h3>История</h3>
+@if (history.Count == 0)
+{
+    <p>Няма върнати книги.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Книга</th><th>Заета на</th><th>Върната на</th></tr></thead>
+        <tbody>
+            @foreach (var loan in history)
+            {
+                <tr>
+                    <td><a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId">@loan.Book.Title</a></td>
+                    <td>@loan.LoanDate.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)</td>
+                    <td>@(loan.ReturnDate?.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+<p><a asp-action="Index">Обратно към читателите</a></p>

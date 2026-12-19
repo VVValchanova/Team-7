@@ -4,7 +4,10 @@ namespace SchoolLibrary.Data.Repositories;
 
 public interface IBookRepository
 {
-    IReadOnlyList<Book> GetAll();
+    List<BookListItem> GetList(string? search);
     Book? GetById(int id);
+    int CountActiveLoans(int bookId);
     void Add(Book book);
+    void Update(Book book);
+    void Delete(Book book);
 }

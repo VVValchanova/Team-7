@@ -20,12 +20,12 @@ public class BookFormModel : IValidatableObject
     [Display(Name = "Година на издаване")]
     [Required(ErrorMessage = "Въведете година на издаване.")]
     [Range(1450, int.MaxValue, ErrorMessage = "Годината трябва да е поне 1450.")]
-    public int? Year { get; set; } = DateTime.Today.Year;
+    public int? Year { get; set; }
 
     [Display(Name = "Брой копия")]
     [Required(ErrorMessage = "Въведете брой копия.")]
     [Range(1, int.MaxValue, ErrorMessage = "Необходимо е поне едно копие.")]
-    public int? TotalCopies { get; set; } = 1;
+    public int? TotalCopies { get; set; }
 
     [Display(Name = "Жанр")]
     [Required(ErrorMessage = "Изберете жанр.")]

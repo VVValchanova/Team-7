@@ -1,0 +1,24 @@
+@model IReadOnlyList<Reader>
+@{ ViewData["Title"] = "Читатели"; }
+<h2>Читатели</h2>
+<p><a asp-action="Create">+ Добави читател</a></p>
+<table>
+    <thead>
+        <tr><th>Клас</th><th>Име</th><th>Имейл</th><th>Книги в момента</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var reader in Model)
+        {
+            <tr>
+                <td>@reader.Grade</td>
+                <td><a asp-action="Details" asp-route-id="@reader.Id">@reader.FullName</a></td>
+                <td>@(reader.Email ?? "—")</td>
+                <td>@reader.Loans.Count(loan => loan.ReturnDate is null)</td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="4">Няма добавени читатели.</td></tr>
+        }
+    </tbody>
+</table>

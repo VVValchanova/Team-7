@@ -7,15 +7,15 @@
 </head>
 <body>
 <h1>Училищна библиотека</h1>
+<nav aria-label="Основно меню">
+    <a asp-controller="Books" asp-action="Index">Книги</a>
+    <a asp-controller="Genres" asp-action="Index">Жанрове</a>
+    <a asp-controller="Readers" asp-action="Index">Читатели</a>
+</nav>
 @if (TempData["Message"] is string message)
 {
-    var messageClass = TempData["MessageType"] switch
-    {
-        "success" => "msg-success",
-        "error" => "msg-error",
-        _ => ""
-    };
-    <p class="msg @messageClass" role="status">@message</p>
+    var status = TempData["MessageSuccess"] is true ? "msg-success" : "msg-error";
+    <p class="msg @status" role="status">@message</p>
 }
 @RenderBody()
 </body>
