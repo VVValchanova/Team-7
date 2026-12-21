@@ -22,3 +22,37 @@ jobs:
           dotnet-version: 9.0.x
       - run: dotnet build SchoolLibrary/SchoolLibrary.sln --configuration Release -warnaserror
       - run: dotnet test SchoolLibrary/SchoolLibrary.Tests/SchoolLibrary.Tests.csproj --configuration Release --no-build
+      - name: Verify migrations and MVC against SQL Server
+        shell: bash
+        run: |
+          password="Aa1!$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          docker run --detach --name library-sql -p 127.0.0.1:1433:1433 \
+            -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e "MSSQL_SA_PASSWORD=$password" \
+            mcr.microsoft.com/mssql/server:2022-latest
+          sql=(docker exec library-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$password" -C -b)
+          trap 'docker logs library-sql; docker rm -f library-sql' EXIT
+          for attempt in {1..30}; do
+            if "${sql[@]}" -Q 'SELECT 1' > /dev/null 2>&1; then
+              break
+            fi
+            sleep 2
+          done
+          "${sql[@]}" -Q 'SELECT 1'
+          export ConnectionStrings__Library="Server=127.0.0.1,1433;Database=SchoolLibraryVerification;User ID=sa;Password=$password;TrustServerCertificate=True"
+          dotnet tool restore
+          dotnet ef database update --project SchoolLibrary/SchoolLibrary.Data \
+            --startup-project SchoolLibrary/SchoolLibrary.Web --configuration Release --no-build
+          "${sql[@]}" -d SchoolLibraryVerification -Q "
+            IF NOT EXISTS (SELECT 1 FROM __EFMigrationsHistory)
+              OR (SELECT COUNT(*) FROM Books) <> 10
+              OR (SELECT COUNT(*) FROM Genres) <> 4
+              OR (SELECT COUNT(*) FROM Readers) <> 5
+              OR (SELECT COUNT(*) FROM Loans) <> 3
+            THROW 50000, 'Incorrect migration or seed data', 1;
+            UPDATE Loans SET LoanDate = DATEADD(day, -15, CAST(GETUTCDATE() AS date)),
+              DueDate = DATEADD(day, -1, CAST(GETUTCDATE() AS date)) WHERE Id = 2;"
+          dotnet run --project SchoolLibrary/SchoolLibrary.Web --configuration Release --no-build \
+            --no-launch-profile --urls http://127.0.0.1:5080 > /tmp/library-web.log 2>&1 &
+          trap 'cat /tmp/library-web.log; docker logs library-sql; docker rm -f library-sql' EXIT
+          python3 .github/scripts/smoke_library.py
