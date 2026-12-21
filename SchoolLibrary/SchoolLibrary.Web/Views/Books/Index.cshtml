@@ -1,17 +1,43 @@
-@model IReadOnlyList<BookListItem>
+@model BooksIndexViewModel
 @{ ViewData["Title"] = "Книги"; }
 <h2>Каталог на книгите</h2>
 <p><a asp-action="Create">+ Добави книга</a></p>
 <form class="search" asp-action="Index" method="get">
-    <input name="search" value="@(ViewData["Search"])" placeholder="Заглавие или автор" aria-label="Търсене" />
-    <button type="submit">Търси</button>
+    <label for="search">Заглавие или автор</label>
+    <input id="search" name="search" value="@Model.Filter.Search" />
+    <label for="genreId">Жанр</label>
+    <select id="genreId" name="genreId">
+        <option value="">Всички</option>
+        @foreach (var genre in Model.Genres)
+        {
+            <option value="@genre.Id" selected="@(genre.Id == Model.Filter.GenreId)">@genre.Name</option>
+        }
+    </select>
+    <label for="sort">Подредба</label>
+    <select id="sort" name="sort">
+        <option value="title">По заглавие</option>
+        <option value="author" selected="@(string.Equals(Model.Filter.Sort?.Trim(), "author", StringComparison.OrdinalIgnoreCase))">По автор</option>
+        <option value="year" selected="@(string.Equals(Model.Filter.Sort?.Trim(), "year", StringComparison.OrdinalIgnoreCase))">Първо най-новите</option>
+    </select>
+    <label>
+        <input type="checkbox" name="onlyAvailable" value="true" checked="@Model.Filter.OnlyAvailable" />
+        Само налични
+    </label>
+    <button type="submit">Покажи</button>
+    <a asp-action="Index">Изчисти</a>
 </form>
+@if (Model.Books.Count == 0)
+{
+    <p>Няма намерени книги.</p>
+    return;
+}
+<p>Намерени книги: @Model.Books.Count</p>
 <table>
     <thead>
-        <tr><th>№</th><th>Заглавие</th><th>Автор</th><th>Жанр</th><th>Година</th><th>Наличност</th></tr>
+        <tr><th>№</th><th>Заглавие</th><th>Автор</th><th>Жанр</th><th>Година</th><th>Наличност</th><th>Действие</th></tr>
     </thead>
     <tbody>
-        @foreach (var book in Model)
+        @foreach (var book in Model.Books)
         {
             <tr>
                 <td>@book.Id</td>
@@ -20,11 +46,13 @@
                 <td>@book.GenreName</td>
                 <td>@book.Year</td>
                 <td><span class="@(book.AvailableCopies > 0 ? "free" : "taken")">@book.AvailableCopies от @book.TotalCopies</span></td>
+                <td>
+                    @if (book.AvailableCopies > 0)
+                    {
+                        <a asp-controller="Loans" asp-action="Create" asp-route-bookId="@book.Id">Заеми</a>
+                    }
+                </td>
             </tr>
-        }
-        @if (Model.Count == 0)
-        {
-            <tr><td colspan="6">Няма намерени книги.</td></tr>
         }
     </tbody>
 </table>

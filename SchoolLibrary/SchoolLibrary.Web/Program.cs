@@ -21,5 +21,6 @@ builder.Services.AddScoped<IStatsRepository, EfStatsRepository>();
 builder.Services.AddScoped<DashboardService>();
 
 var app = builder.Build();
-app.MapControllerRoute(name: "default", pattern: "{controller=Books}/{action=Index}/{id?}");
+app.UseStaticFiles();
+app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 app.Run();

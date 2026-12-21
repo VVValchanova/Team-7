@@ -11,8 +11,12 @@ public class BooksController(BookService service, GenreService genres) : AppCont
     [HttpGet]
     public IActionResult Index([FromQuery] BookFilter filter)
     {
-        ViewData["Search"] = filter.Search;
-        return View(service.SearchBooks(filter));
+        if (!ModelState.IsValid)
+        {
+            return BadRequest();
+        }
+
+        return View(new BooksIndexViewModel(filter, service.SearchBooks(filter), genres.GetAll()));
     }
 
     [HttpGet]

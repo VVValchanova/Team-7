@@ -1,0 +1,15 @@
+@model IReadOnlyList<NameCount>
+
+@if (Model.Count == 0)
+{
+    <p>Няма записани заеми.</p>
+}
+else
+{
+    <ol>
+        @foreach (var entry in Model)
+        {
+            <li>@entry.Name (@entry.Count)</li>
+        }
+    </ol>
+}

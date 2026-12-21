@@ -1,0 +1,45 @@
+@using SchoolLibrary.Services
+@model DashboardStats
+@{ ViewData["Title"] = "Табло"; }
+
+<h2>Табло</h2>
+<dl class="dashboard-summary">
+    <div><dt>Книги</dt><dd>@Model.BookCount заглавия, @Model.TotalCopies копия</dd></div>
+    <div><dt>Читатели</dt><dd>@Model.ReaderCount</dd></div>
+    <div><dt>Активни заеми</dt><dd>@Model.ActiveLoanCount</dd></div>
+    <div class="dashboard-overdue">
+        <dt><a asp-controller="Loans" asp-action="Index" asp-route-filter="@LoanFilter.Overdue">Просрочени заеми</a></dt>
+        <dd>@Model.OverdueLoanCount</dd>
+    </div>
+</dl>
+<div class="dashboard-rankings">
+    <section>
+        <h3>Най-заемани книги</h3>
+        <partial name="_Ranking" model="Model.TopBooks" />
+    </section>
+    <section>
+        <h3>Най-активни читатели</h3>
+        <partial name="_Ranking" model="Model.TopReaders" />
+    </section>
+</div>
+<h3>Срок за връщане до @DashboardService.DueSoonDays дни</h3>
+@if (Model.DueSoonLoans.Count == 0)
+{
+    <p>Няма заеми с наближаващ срок.</p>
+}
+else
+{
+    <table>
+        <thead><tr><th>Книга</th><th>Читател</th><th>Срок</th></tr></thead>
+        <tbody>
+            @foreach (var loan in Model.DueSoonLoans)
+            {
+                <tr>
+                    <td><a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId">@loan.Book.Title</a></td>
+                    <td><a asp-controller="Readers" asp-action="Details" asp-route-id="@loan.ReaderId">@loan.Reader.FullName</a></td>
+                    <td>@loan.DueDate.ToString("dd.MM.yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

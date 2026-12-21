@@ -1,0 +1,62 @@
+body { font-family: Segoe UI, sans-serif; max-width: 900px; margin: 40px auto; background: #fff1f6; color: #49394f; }
+h1, th, .msg { background: #e9ddfa; padding: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px; border-bottom: 1px solid #e9ddfa; text-align: left; }
+.free { color: #17613c; background: #d7f4e3; border-radius: 4px; padding: 3px 6px; }
+.taken { color: #9a2030; background: #fde1e5; border-radius: 4px; padding: 3px 6px; }
+button { background: #f8cfe1; border: 1px solid #d7b8e8; padding: 6px 14px; cursor: pointer; }
+input { padding: 6px; border: 1px solid #d7b8e8; }
+a { color: #67458a; }
+nav { display: flex; gap: 16px; }
+.msg-success { background: #e5f4e9; color: #1d5e36; }
+.msg-error, .validation-summary-errors { background: #fde7eb; color: #8b243c; }
+.library-form .field { display: grid; gap: 4px; margin-bottom: 12px; max-width: 24rem; }
+.library-form select { padding: 6px; border: 1px solid #d7b8e8; }
+.reader-form-row { display: flex; flex-wrap: wrap; column-gap: 12px; }
+.library-form .input-validation-error { border-color: #8b243c; }
+.field-validation-error { color: #8b243c; }
+.validation-summary-valid { display: none; }
+
+.loan-tabs {
+    gap: 4px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.loan-tabs a {
+    padding: 6px 12px;
+    border-radius: 4px;
+}
+
+.loan-tabs a[aria-current="page"] {
+    background: #67458a;
+    color: white;
+    text-decoration: none;
+}
+
+.loan-table { overflow-x: auto; }
+.loan-table .overdue { background: #ffeaeb; }
+.loan-table span { display: inline-block; }
+.returned {
+    background: #e8e7ed;
+    color: #464451;
+    border-radius: 4px;
+    padding: 3px 6px;
+}
+
+.dashboard-summary, .dashboard-rankings {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 12px;
+}
+
+.dashboard-summary > div {
+    padding: 12px;
+    background: #e9ddfa;
+    border-radius: 4px;
+}
+
+.dashboard-summary dd { margin: 4px 0 0; font-weight: bold; }
+.dashboard-summary .dashboard-overdue { background: #fde1e5; color: #9a2030; }
+.dashboard-overdue a { color: inherit; }
+.search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
