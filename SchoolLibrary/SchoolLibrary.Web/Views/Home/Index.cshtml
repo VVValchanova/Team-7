@@ -29,7 +29,7 @@
 }
 else
 {
-    <table>
+    <div class="table-scroll"><table>
         <thead><tr><th>Книга</th><th>Читател</th><th>Срок</th></tr></thead>
         <tbody>
             @foreach (var loan in Model.DueSoonLoans)
@@ -41,5 +41,5 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+    </table></div>
 }

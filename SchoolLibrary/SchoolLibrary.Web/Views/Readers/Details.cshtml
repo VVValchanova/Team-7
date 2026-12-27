@@ -21,7 +21,7 @@
 }
 else
 {
-    <table>
+    <div class="table-scroll"><table>
         <thead><tr><th>Книга</th><th>Заета на</th><th>Срок</th></tr></thead>
         <tbody>
             @foreach (var loan in activeLoans)
@@ -39,7 +39,7 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+    </table></div>
 }
 
 <h3>История</h3>
@@ -49,7 +49,7 @@ else
 }
 else
 {
-    <table>
+    <div class="table-scroll"><table>
         <thead><tr><th>Книга</th><th>Заета на</th><th>Върната на</th></tr></thead>
         <tbody>
             @foreach (var loan in history)
@@ -61,6 +61,6 @@ else
                 </tr>
             }
         </tbody>
-    </table>
+    </table></div>
 }
 <p><a asp-action="Index">Обратно към читателите</a></p>

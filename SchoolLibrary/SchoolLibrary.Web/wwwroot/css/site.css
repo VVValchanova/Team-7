@@ -60,3 +60,20 @@ nav { display: flex; gap: 16px; }
 .dashboard-summary .dashboard-overdue { background: #fde1e5; color: #9a2030; }
 .dashboard-overdue a { color: inherit; }
 .search { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+body { padding: 0 16px; }
+nav { flex-wrap: wrap; }
+.table-scroll { overflow-x: auto; }
+.table-scroll table { min-width: max-content; }
+.table-scroll td { max-width: 22rem; overflow-wrap: anywhere; }
+input, select { box-sizing: border-box; max-width: 100%; }
+.search select { padding: 6px; border: 1px solid #d7b8e8; }
+
+@media (max-width: 640px) {
+    body { margin: 16px auto; }
+    h1 { font-size: 1.5rem; }
+    .search { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .search input, .search select, button { font-size: 1rem; }
+    .search a { text-align: center; }
+    .library-form .field { min-width: 0; }
+}

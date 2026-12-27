@@ -2,7 +2,7 @@
 @{ ViewData["Title"] = "Читатели"; }
 <h2>Читатели</h2>
 <p><a asp-action="Create">+ Добави читател</a></p>
-<table>
+<div class="table-scroll"><table>
     <thead>
         <tr><th>Клас</th><th>Име</th><th>Имейл</th><th>Книги в момента</th></tr>
     </thead>
@@ -21,4 +21,4 @@
             <tr><td colspan="4">Няма добавени читатели.</td></tr>
         }
     </tbody>
-</table>
+</table></div>
